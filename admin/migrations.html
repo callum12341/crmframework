@@ -1,0 +1,161 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRM – Migrations Admin</title>
+  <style>
+    :root { --pad: 14px; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background:#f6f8fa; }
+    header { background:#0f172a; color:#fff; padding: 16px 20px; }
+    main { max-width: 900px; margin: 24px auto; background:#fff; padding: 20px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.06); }
+    .row { margin-bottom: 18px; }
+    label { font-weight: 600; display:block; margin-bottom: 6px; }
+    input[type=text], input[type=password], input[type=url] { width: 100%; max-width: 520px; padding: 10px; border:1px solid #d1d5db; border-radius: 8px; }
+    button { padding: 10px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight:600; }
+    button.primary { background:#2563eb; color:#fff; }
+    button.ghost { background:#f3f4f6; }
+    .bar { display:flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    pre { background:#0b1020; color:#e5e7eb; padding: 12px; border-radius: 8px; overflow:auto; max-height: 60vh; }
+    .tag { background:#eef2ff; color:#3730a3; padding:4px 8px; border-radius: 999px; font-size:12px; }
+    .muted { color:#6b7280; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>CRM → Migrations Admin</h2>
+  </header>
+  <main>
+    <div class="row">
+      <label>API Base URL</label>
+      <input id="baseUrl" type="url" placeholder="https://your-domain.com" />
+      <div class="muted">We’ll call <code>BASE_URL + /api/migrate</code>. Defaults to current origin.</div>
+    </div>
+    <div class="row">
+      <label>Migration Token</label>
+      <input id="token" type="password" placeholder="MIGRATION_TOKEN from .env" />
+      <div class="muted">Saved to your browser’s localStorage (not sent anywhere except your API calls).</div>
+    </div>
+    <div class="bar row">
+      <button class="primary" onclick="viewStatus()">View Status</button>
+      <button class="ghost" onclick="runMigrations()">Run Migrations</button>
+      <span id="statusTag" class="tag" style="display:none;"></span>
+    </div>
+    <div class="row">
+      <pre id="output">{}</pre>
+    </div>
+  </main>
+
+<script>
+(function init() {
+  const ls = window.localStorage;
+  const savedToken = ls.getItem('mig_token') || '';
+  const savedBase = ls.getItem('mig_base') || '';
+  document.getElementById('token').value = savedToken;
+  document.getElementById('baseUrl').value = savedBase || location.origin;
+})();
+
+function getBase() {
+  const base = document.getElementById('baseUrl').value.trim() || location.origin;
+  localStorage.setItem('mig_base', base);
+  return base.replace(/\/$/, '');
+}
+
+function getToken() {
+  const token = document.getElementById('token').value.trim();
+  localStorage.setItem('mig_token', token);
+  return token;
+}
+
+function setTag(text) {
+  const el = document.getElementById('statusTag');
+  el.textContent = text;
+  el.style.display = 'inline-block';
+}
+
+async function viewStatus() {
+  setTag('Fetching…');
+  const base = getBase();
+  const token = getToken();
+  const url = base + '/api/migrate?token=' + encodeURIComponent(token);
+  try {
+    const res = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
+    const text = await res.text();
+    let output;
+    try {
+      output = JSON.parse(text);
+    } catch (e) {
+      output = {
+        note: 'Response was not valid JSON (showing raw details)',
+        status: res.status,
+        statusText: res.statusText,
+        headers: Object.fromEntries(res.headers.entries()),
+        body: text
+      };
+    }
+    document.getElementById('output').textContent = JSON.stringify(output, null, 2);
+    setTag(res.ok ? 'OK' : ('HTTP ' + res.status));
+  } catch (e) {
+    document.getElementById('output').textContent = 'Error: ' + e.message;
+    setTag('Error');
+  }
+}
+  setTag('Fetching…');
+  const base = getBase();
+  const token = getToken();
+  const url = base + '/api/migrate?token=' + encodeURIComponent(token);
+  try {
+    const res = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
+    const data = await res.json();
+    document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+    setTag(res.ok ? 'OK' : ('HTTP ' + res.status));
+  } catch (e) {
+    document.getElementById('output').textContent = 'Error: ' + e.message;
+    setTag('Error');
+  }
+}
+
+async function runMigrations() {
+  setTag('Running…');
+  const base = getBase();
+  const token = getToken();
+  const url = base + '/api/migrate?token=' + encodeURIComponent(token);
+  try {
+    const res = await fetch(url, { method: 'POST', headers: { 'Accept': 'application/json' } });
+    const text = await res.text();
+    let output;
+    try {
+      output = JSON.parse(text);
+    } catch (e) {
+      output = {
+        note: 'Response was not valid JSON (showing raw details)',
+        status: res.status,
+        statusText: res.statusText,
+        headers: Object.fromEntries(res.headers.entries()),
+        body: text
+      };
+    }
+    document.getElementById('output').textContent = JSON.stringify(output, null, 2);
+    setTag(res.ok ? 'Applied' : ('HTTP ' + res.status));
+  } catch (e) {
+    document.getElementById('output').textContent = 'Error: ' + e.message;
+    setTag('Error');
+  }
+}
+  setTag('Running…');
+  const base = getBase();
+  const token = getToken();
+  const url = base + '/api/migrate?token=' + encodeURIComponent(token);
+  try {
+    const res = await fetch(url, { method: 'POST', headers: { 'Accept': 'application/json' } });
+    const data = await res.json();
+    document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+    setTag(res.ok ? 'Applied' : ('HTTP ' + res.status));
+  } catch (e) {
+    document.getElementById('output').textContent = 'Error: ' + e.message;
+    setTag('Error');
+  }
+}
+</script>
+</body>
+</html>

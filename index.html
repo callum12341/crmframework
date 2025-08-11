@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Pro - Customer Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .main-content {
+            overflow-y: auto;
+            background: var(--background);
+        }
+
+        .topbar {
+            background: var(--surface);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .content-area {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+            transform: translateX(2px);
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--background);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface);
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--surface);
+        }
+
+        .table th {
+            background: var(--background);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+            background: var(--background);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .status-active { background: #dcfce7; color: #166534; }
+        .status-inactive { background: #fef2f2; color: #991b1b; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+
+        .search-bar {
+            position: relative;
+            max-width: 400px;
+            flex: 1;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            background: var(--background);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            background: var(--surface);
+            min-width: 120px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .message-success {
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .message-error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            margin-right: 0.75rem;
+        }
+
+        .customer-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .customer-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .customer-name {
+            font-weight: 600;
+        }
+
+        .customer-id {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: -280px;
+                height: 100vh;
+                z-index: 1000;
+                transition: left 0.3s ease;
+            }
+            
+            .sidebar.open {
+                left: 0;
+            }
+
+            .topbar {
+                padding: 1rem;
+            }
+
+            .content-area {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="crmApp">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                📊 CRM Pro
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <div class="nav-link active" onclick="setActiveTab('customers', this)">
+                            👥 Customers
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <div class="nav-link" onclick="setActiveTab('leads', this)">
+                            🎯 Leads
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <div class="nav-link" onclick="setActiveTab('deals', this)">
+                            🤝 Deals
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <div class="nav-link" onclick="setActiveTab('tasks', this)">
+                            ✅ Tasks
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <div class="nav-link" onclick="setActiveTab('reports', this)">
+                            📈 Reports
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="search-bar">
+                    <span class="search-icon">🔍</span>
+                    <input 
+                        type="text" 
+                        class="search-input" 
+                        placeholder="Search customers, leads, deals..."
+                        id="searchInput"
+                        onkeyup="performSearch()"
+                    >
+                </div>
+                
+                <div class="filters">
+                    <select class="filter-select" id="statusFilter" onchange="applyFilters()">
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="pending">Pending</option>
+                    </select>
+                    
+                    <button class="btn btn-primary" onclick="refreshData()">
+                        🔄 Refresh
+                    </button>
+
+                    <button class="btn btn-success" onclick="addCustomer()">
+                        ➕ Add Customer
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Messages -->
+                <div id="messageArea"></div>
+
+                <!-- Loading -->
+                <div id="loadingArea" class="hidden" style="text-align: center; padding: 2rem;">
+                    <div class="loading"></div>
+                    <p style="margin-top: 1rem;">Loading...</p>
+                </div>
+
+                <!-- Customers Tab -->
+                <div id="customers-tab" class="fade-in">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Customer Management</h2>
+                            <div class="filters">
+                                <button class="btn btn-secondary" onclick="testConnection()">
+                                    🔌 Test API
+                                </button>
+                                <button class="btn btn-secondary" onclick="exportData()">
+                                    📥 Export
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Company</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customersTableBody">
+                                    <!-- Data will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Other Tabs -->
+                <div id="leads-tab" class="fade-in hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Lead Management</h2>
+                        </div>
+                        <p>Lead management functionality ready for development.</p>
+                    </div>
+                </div>
+
+                <div id="deals-tab" class="fade-in hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Deal Pipeline</h2>
+                        </div>
+                        <p>Deal pipeline functionality ready for development.</p>
+                    </div>
+                </div>
+
+                <div id="tasks-tab" class="fade-in hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Task Management</h2>
+                        </div>
+                        <p>Task management functionality ready for development.</p>
+                    </div>
+                </div>
+
+                <div id="reports-tab" class="fade-in hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Reports & Analytics</h2>
+                        </div>
+                        <p>Reporting and analytics functionality ready for development.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // CRM Application State
+        let currentTab = 'customers';
+        let customers = [
+            {
+                id: 'CUST-001',
+                name: 'John Smith',
+                email: 'john@example.com',
+                phone: '+1 (555) 123-4567',
+                company: 'Tech Solutions Inc',
+                status: 'active',
+                created_at: '2024-01-15'
+            },
+            {
+                id: 'CUST-002',
+                name: 'Sarah Johnson',
+                email: 'sarah@company.com',
+                phone: '+1 (555) 234-5678',
+                company: 'Digital Marketing Pro',
+                status: 'active',
+                created_at: '2024-01-20'
+            },
+            {
+                id: 'CUST-003',
+                name: 'Mike Wilson',
+                email: 'mike@startup.io',
+                phone: '+1 (555) 345-6789',
+                company: 'Startup Innovations',
+                status: 'pending',
+                created_at: '2024-02-01'
+            },
+            {
+                id: 'CUST-004',
+                name: 'Emma Davis',
+                email: 'emma@consulting.net',
+                phone: '+1 (555) 456-7890',
+                company: 'Davis Consulting',
+                status: 'active',
+                created_at: '2024-02-05'
+            }
+        ];
+
+        let filteredCustomers = [...customers];
+
+        // Navigation Functions
+        function setActiveTab(tab, element) {
+            // Hide all tabs
+            const tabs = ['customers', 'leads', 'deals', 'tasks', 'reports'];
+            tabs.forEach(t => {
+                const tabElement = document.getElementById(t + '-tab');
+                if (tabElement) {
+                    tabElement.classList.add('hidden');
+                }
+            });
+
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Show selected tab and set active
+            const selectedTab = document.getElementById(tab + '-tab');
+            if (selectedTab) {
+                selectedTab.classList.remove('hidden');
+            }
+            
+            if (element) {
+                element.classList.add('active');
+            }
+
+            currentTab = tab;
+        }
+
+        // Customer Management Functions
+        function renderCustomers() {
+            const tbody = document.getElementById('customersTableBody');
+            tbody.innerHTML = '';
+
+            filteredCustomers.forEach(customer => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div class="customer-info">
+                            <div class="avatar">${customer.name.charAt(0)}</div>
+                            <div class="customer-details">
+                                <div class="customer-name">${customer.name}</div>
+                                <div class="customer-id">${customer.id}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${customer.email}</td>
+                    <td>${customer.phone}</td>
+                    <td>${customer.company}</td>
+                    <td>
+                        <span class="status-badge status-${customer.status}">${customer.status}</span>
+                    </td>
+                    <td>
+                        <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem;" onclick="editCustomer('${customer.id}')">
+                            ✏️ Edit
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Search and Filter Functions
+        function performSearch() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            filteredCustomers = customers.filter(customer => {
+                const matchesSearch = searchTerm === '' || 
+                    customer.name.toLowerCase().includes(searchTerm) ||
+                    customer.email.toLowerCase().includes(searchTerm) ||
+                    customer.company.toLowerCase().includes(searchTerm);
+
+                const matchesStatus = statusFilter === '' || customer.status === statusFilter;
+
+                return matchesSearch && matchesStatus;
+            });
+
+            renderCustomers();
+        }
+
+        function applyFilters() {
+            performSearch(); // This handles both search and filter
+        }
+
+        // API Functions
+        async function testConnection() {
+            showLoading(true);
+            showMessage('Testing API connection...', 'info');
+
+            try {
+                const response = await fetch('api.php?action=status');
+                const data = await response.json();
+
+                if (data.status === 'OK') {
+                    showMessage('✅ API connection successful!', 'success');
+                } else {
+                    showMessage('⚠️ API responded but with unexpected data', 'error');
+                }
+            } catch (error) {
+                showMessage('❌ API connection failed: Using sample data', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function refreshData() {
+            showLoading(true);
+            showMessage('Refreshing customer data...', 'info');
+
+            try {
+                const response = await fetch('api.php?action=customers');
+                const data = await response.json();
+
+                if (data.data && Array.isArray(data.data)) {
+                    customers = data.data;
+                    filteredCustomers = [...customers];
+                    renderCustomers();
+                    showMessage('✅ Data refreshed successfully!', 'success');
+                } else {
+                    showMessage('ℹ️ Using sample data - API not fully configured', 'error');
+                    renderCustomers();
+                }
+            } catch (error) {
+                showMessage('ℹ️ Using sample data - API not available', 'error');
+                renderCustomers();
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Utility Functions
+        function showMessage(message, type = 'info') {
+            const messageArea = document.getElementById('messageArea');
+            const messageClass = type === 'success' ? 'message-success' : 'message-error';
+            
+            messageArea.innerHTML = `<div class="message ${messageClass}">${message}</div>`;
+            
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                messageArea.innerHTML = '';
+            }, 3000);
+        }
+
+        function showLoading(show = true) {
+            const loadingArea = document.getElementById('loadingArea');
+            if (show) {
+                loadingArea.classList.remove('hidden');
+            } else {
+                loadingArea.classList.add('hidden');
+            }
+        }
+
+        // CRUD Functions
+        function editCustomer(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (customer) {
+                showMessage(`✏️ Edit functionality for ${customer.name} - Ready for implementation`, 'info');
+            }
+        }
+
+        function addCustomer() {
+            showMessage('➕ Add customer functionality - Ready for implementation', 'info');
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(filteredCustomers, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `customers_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            showMessage('📥 Customer data exported successfully!', 'success');
+        }
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('CRM Application initialized successfully');
+            renderCustomers();
+            
+            // Test API connection after 1 second
+            setTimeout(testConnection, 1000);
+        });
+    </script>
+</body>
+</html>
